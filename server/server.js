@@ -19,10 +19,35 @@ const payslipRoutes = require('./routes/payslipRoutes');
 
 const app = express();
 
-// Middleware
-app.use(cors());
+// Middleware — allow Netlify frontend in production
+const corsOptions = {
+  origin: [
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+    'https://jd-school-salary-management.netlify.app',
+    process.env.CLIENT_URL,
+  ].filter(Boolean),
+  credentials: true,
+};
+app.use(cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Root — API info (Render URL opens here in the browser)
+app.get('/', (req, res) => {
+  res.json({
+    success: true,
+    name: 'J D School Salary Management API',
+    message: 'API is running. Use /api/* endpoints. Frontend is hosted on Netlify.',
+    health: '/api/health',
+    docs: {
+      auth: 'POST /api/auth/login',
+      employees: 'GET /api/employees',
+      dashboard: 'GET /api/dashboard/stats',
+    },
+    frontend: process.env.CLIENT_URL || 'https://jd-school-salary-management.netlify.app',
+  });
+});
 
 // Health check
 app.get('/api/health', (req, res) => {
