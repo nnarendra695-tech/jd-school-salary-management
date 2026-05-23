@@ -1,0 +1,16 @@
+# Local MongoDB (use if Atlas connection fails)
+# Start: docker compose up -d
+# Then set in server/.env:
+# MONGODB_URI=mongodb://127.0.0.1:27017/jd_school_salary
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: jd-school-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - jd_school_mongo_data:/data/db
+
+volumes:
+  jd_school_mongo_data:
