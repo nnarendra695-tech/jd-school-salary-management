@@ -1,6 +1,19 @@
 import axios from 'axios';
 
-const API_URL = import.meta.env.VITE_API_URL || '/api';
+/**
+ * Normalize API base URL — must end with /api
+ * Wrong:  https://xxx.onrender.com  → requests go to /auth/login (404)
+ * Correct: https://xxx.onrender.com/api → /api/auth/login
+ */
+const normalizeApiUrl = (url) => {
+  if (!url || url === '/api') return '/api';
+  const trimmed = url.replace(/\/+$/, '');
+  if (trimmed.endsWith('/api')) return trimmed;
+  if (trimmed.startsWith('http')) return `${trimmed}/api`;
+  return trimmed;
+};
+
+const API_URL = normalizeApiUrl(import.meta.env.VITE_API_URL);
 
 const api = axios.create({
   baseURL: API_URL,
